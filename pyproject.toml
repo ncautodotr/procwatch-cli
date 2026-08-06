@@ -1,0 +1,7 @@
+[project]
+name = "procwatch-cli"
+version = "0.1.0"
+description = "Restart a command when the process behind a pid file disappears."
+requires-python = ">=3.10"
+authors = [{ name = "Antoine Roux" }]
+dependencies = []
