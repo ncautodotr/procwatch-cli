@@ -102,6 +102,21 @@ class WatcherTest(unittest.TestCase):
         self.assertEqual(result.reason, "alive")
         self.assertEqual(result.restarts, 0)
 
+    def test_once_reports_failed_restart(self) -> None:
+        clock = FakeClock()
+        with tempfile.TemporaryDirectory() as tmp:
+            pid_file = Path(tmp) / "app.pid"
+            pid_file.write_text("333\n", encoding="utf-8")
+            watcher = Watcher(
+                self.make_spec(pid_file, once=True),
+                clock=clock,
+                sleep=clock.sleep,
+                alive=lambda pid: False,
+                runner=lambda cmd: 7,
+            )
+            result = watcher.run()
+        self.assertEqual(result.reason, "restart-failed")
+
     def test_missing_pid_file_is_reported(self) -> None:
         clock = FakeClock()
         with tempfile.TemporaryDirectory() as tmp:
